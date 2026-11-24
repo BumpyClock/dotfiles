@@ -166,33 +166,54 @@ Unresolved review threads
 ---
 
 ## nanobanana
-Gemini-powered image editing CLI.
+Gemini-powered image generation and editing CLI using Nano Banana models.
 
 **Install path**: `~/.local/bin/nanobanana`
 
+**Models** (`-m, --model`):
+- `2.1` (`gemini-nano-banana-2.1`, default): fast workhorse (1K-4K, 14 aspect ratios, thinking, web+image search)
+- `lite` (`gemini-3.1-flash-lite-image`): ultra-fast, lowest cost (1K only, minimal/high thinking, no search)
+- `pro` (`gemini-3-pro-image`): studio quality and text accuracy (1K-4K, 10 aspect ratios, always-on thinking, web search)
+- `2` / `flash` (`gemini-3.1-flash-image`): previous workhorse; adds `512` (0.5K) output
+
 **Usage**:
 ```bash
+nanobanana "a neon ramen shop in Kyoto at night" -a 16:9 -s 2K -o kyoto.png
+nanobanana -m pro -s 4K "minimalist coffee logo 'The Daily Grind'" logo.png
+nanobanana -m lite "kawaii red panda sticker on white background"
 nanobanana photo.jpg "remove the people in the background"
-nanobanana selfie.png "add a sunset background" sunset-selfie.png
-nanobanana room.png --ref chair.png "place this chair next to the window"
+nanobanana -r room.png -r chair.png "place this chair next to the window" -o staged.png
+nanobanana --search "5-day weather infographic for San Francisco" weather.png
 ```
+
+**Options**: `-m/--model`, `-r/--ref` (repeatable, max 14), `-o/--output` (names output file without transcoding; conflicts with a positional output path), `-a/--aspect` (`square`, `landscape`, `portrait`, or explicit ratios), `-s/--size` (`512`, `1K`, `2K`, `4K`), `-t/--thinking` (`minimal`, `medium` on `2.1`, `high`; not configurable on `pro`), `--search`, `--image-search` (`2.1` and `2` only)
 
 **Requires**: `GEMINI_API_KEY` (can be managed via `secrets/api-keys/env.json` + `scripts/link-dotfiles/link-dotfiles.ts`)
 
 ---
 
 ## gpt-image
-OpenAI GPT Image generation CLI with optional reference images.
+OpenAI GPT Image generation and editing CLI with optional reference images.
 
 **Install path**: `~/.local/bin/gpt-image`
+
+**Models** (`-m, --model`):
+- `flare` (`gpt-image-2.6-flare`, default): fast everyday generation and editing (complexity, SVG, GIF)
+- `sunburst` (`gpt-image-2.6-sunburst`): highest detail and precise edits (complexity, SVG, GIF)
+- `2.5-flare` (`gpt-image-2.5-flare`): previous-gen fast model (`png`, `jpeg`, `webp`)
+- `2.5-sunburst` (`gpt-image-2.5-sunburst`): previous-gen detailed model (`png`, `jpeg`, `webp`)
 
 **Usage**:
 ```bash
 gpt-image "an isometric miniature ramen shop at dusk"
-gpt-image --ref mug.png "place this mug on a wooden desk in morning light" mug-scene.png
-gpt-image --ref portrait.png --ref logo.png "create a conference badge using these references" badge.png
-gpt-image --transparent "a flat pixel-art cat sticker"
+gpt-image -m sunburst -q high -s landscape "a retro travel poster for Kyoto" -o kyoto.png
+gpt-image -r mug.png "place this mug on a wooden desk in morning light" mug-scene.png
+gpt-image -r portrait.png -r logo.png "create a conference badge" -o badge.png
+gpt-image -f svg --transparent "minimalist coffee bean emblem" logo.svg
+gpt-image -m sunburst -f gif -s 512x512 "a lantern swaying in snow, smooth loop" lantern.gif
 ```
+
+**Options**: `-m/--model`, `-r/--ref` (repeatable, max 16), `-o/--output`, `-q/--quality` (`auto`, `low`, `medium`, `high`, `xhigh`, `max`), `--complexity` (`low`, `medium`, `high`; 2.6 only), `-s/--size` (`auto`, `square`, `landscape`, `portrait`, `2k`, `2k-landscape`, `4k`, `4k-portrait`, or `WxH`), `-f/--format` (`png`, `jpeg`, `webp`, `svg` prompt-only on 2.6, `gif` on 2.6; inferred from recognized output extension when omitted), `--svg-model` (default `gpt-6.2-astra`; pass `none` to omit `svg.model`), `--transparent` (`png`, `webp`, `svg`)
 
 **Requires**: `OPENAI_API_KEY`
 
