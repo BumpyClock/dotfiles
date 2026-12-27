@@ -75,6 +75,47 @@ test('movePathsToTrash moves an existing directory resolved from cwd', async () 
   }
 });
 
+// Junctions need no elevation on Windows. Other platforms ignore the type.
+test.each(['file', 'junction'] as const)('movePathsToTrash moves a dangling %s link', async (type) => {
+  const cwd = createTempDir();
+  const linkName = createUniqueName('-link');
+  const linkPath = path.join(cwd, linkName);
+  fs.symlinkSync(path.join(cwd, 'missing-target'), linkPath, type);
+
+  try {
+    expect(await movePathsToTrash([linkName], cwd)).toEqual({
+      moved: [linkName],
+      missing: [],
+      errors: [],
+    });
+    expect(fs.lstatSync(linkPath, { throwIfNoEntry: false })).toBeUndefined();
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
+test('movePathsToTrash moves a directory link and keeps its target', async () => {
+  const cwd = createTempDir();
+  const linkName = createUniqueName('-link');
+  const linkPath = path.join(cwd, linkName);
+  const targetPath = path.join(cwd, 'target');
+  fs.mkdirSync(targetPath);
+  fs.writeFileSync(path.join(targetPath, 'nested.txt'), 'keep me');
+  fs.symlinkSync(targetPath, linkPath, 'junction');
+
+  try {
+    expect(await movePathsToTrash([linkName], cwd)).toEqual({
+      moved: [linkName],
+      missing: [],
+      errors: [],
+    });
+    expect(fs.lstatSync(linkPath, { throwIfNoEntry: false })).toBeUndefined();
+    expect(fs.readFileSync(path.join(targetPath, 'nested.txt'), 'utf8')).toBe('keep me');
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true });
+  }
+});
+
 test('movePathsToTrash trims surrounding whitespace from targets', async () => {
   const cwd = createTempDir();
   const fileName = createUniqueName('.txt');

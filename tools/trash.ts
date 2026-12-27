@@ -102,14 +102,15 @@ export async function movePathsToTrash(
       }
 
       const absolutePath = path.isAbsolute(trimmed) ? trimmed : path.resolve(cwd, trimmed);
-      if (!fs.existsSync(absolutePath)) {
-        if (!options.allowMissing) {
-          result.missing.push(trimmed);
-        }
-        continue;
-      }
-
       try {
+        // lstat checks the link itself, so dangling links count as existing.
+        if (!fs.lstatSync(absolutePath, { throwIfNoEntry: false })) {
+          if (!options.allowMissing) {
+            result.missing.push(trimmed);
+          }
+          continue;
+        }
+
         await moveAbsolutePathToTrash(absolutePath, platformExecutable);
         result.moved.push(trimmed);
       } catch (error) {
