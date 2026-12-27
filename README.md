@@ -63,7 +63,7 @@ After bootstrap, run the linker directly to re-apply links or to check status. S
 
 ## Automation validation
 
-Use Bun 1.3.14 from `.bun-version`. Prepare dependencies separately with `bun install --frozen-lockfile` in both `scripts/link-dotfiles` and `tools`. The linker has a pinned TypeScript compiler and project-level `bun run typecheck`; both projects use `bun test`. Launcher tests use test-owned definitions, not private `shell/launchers.json`. The Linux compiled-trash test currently fails inside Bun's bundled dependency; do not skip it to claim a passing full baseline. PowerShell launcher tests require prepared `pwsh` and Windows/macOS behavior remains separate native qualification.
+Use Bun 1.5.0 from `.bun-version`. Prepare dependencies separately with `bun install --frozen-lockfile` in both `scripts/link-dotfiles` and `tools`. The linker has a pinned TypeScript compiler and project-level `bun run typecheck`; both projects use `bun test`. Launcher tests use test-owned definitions, not private `shell/launchers.json`. The Linux compiled-trash test currently fails inside Bun's bundled dependency; do not skip it to claim a passing full baseline. PowerShell launcher tests require prepared `pwsh` and Windows/macOS behavior remains separate native qualification.
 
 Opt in explicitly with `sh scripts/install-hooks.sh` (Git Bash on Windows). It preserves unrelated active hooks/config. The hook requires a clean checkout of the exact pushed commit. It selects the owning automation project for code/lock/config changes, including `shell/launchers.json` for the linker. Shared/unknown paths, empty diffs and unknown/new bases broaden to both automation projects; rename/deletion paths retain their old owners. Multiple distinct pushed commits are refused and deletion-only pushes skip checks. Shell/PowerShell lint has no selected policy and is not claimed as covered.
 
@@ -88,7 +88,7 @@ bun scripts/link-dotfiles/link-dotfiles.ts --dotfiles-dir "$PWD" --show
 bun scripts/link-dotfiles/link-dotfiles.ts --dotfiles-dir "$PWD" --remove-shell-profile
 ```
 
-The linker also installs the CLI sources in `tools/` into `~/.local/bin`. It compiles TypeScript tools to native binaries and links other shebang scripts in place.
+The linker also installs the CLI sources in `tools/` into `~/.local/bin`. It compiles TypeScript tools to native binaries with `bun build --compile --aot --trim`, which needs Bun 1.5.0 or newer, and links other shebang scripts in place.
 
 If `secrets/api-keys/env.json` exists, the linker renders it to `~/.config/dotfiles/env.sh` and `~/.config/dotfiles/env.ps1`. The shell baseline sources that file. Agent launchers are generated from `shell/launchers.json` into `~/.local/bin`; `cz` reads `ZAI_API_KEY` from the environment at launch time, without embedding the key in scripts. See [shell configuration](shell/README.md#launchersjson) for editing and refresh instructions.
 

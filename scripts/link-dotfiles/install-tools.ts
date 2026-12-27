@@ -171,7 +171,10 @@ async function installToolDependencies(dotfilesDir: string, tools: InstallableTo
 
 async function compileToolBinary(dotfilesDir: string, tool: InstallableTool): Promise<void> {
   await prepareCompiledBinaryTarget(tool.targetPath);
-  runBunCommand(["build", "--compile", tool.sourcePath, "--outfile", tool.targetPath], toolsDirFor(dotfilesDir));
+  runBunCommand(
+    ["build", "--compile", "--aot", "--trim", tool.sourcePath, "--outfile", tool.targetPath],
+    toolsDirFor(dotfilesDir),
+  );
   console.log(`[ACTION] Compiled: ${tool.targetPath}`);
 }
 
@@ -185,6 +188,11 @@ export async function installTools(dotfilesDir: string): Promise<void> {
   if (tools.length === 0) {
     console.log("[INFO] No installable tools found");
     return;
+  }
+
+  // Check before compileToolBinary removes the installed binaries.
+  if (tools.some((tool) => tool.mode === "compile") && !Bun.semver.satisfies(Bun.version, ">=1.5.0")) {
+    throw new Error(`Compiling tools needs Bun 1.5.0 or newer, found ${Bun.version}. Run: bun upgrade`);
   }
 
   await mkdir(localBinDir(), { recursive: true });

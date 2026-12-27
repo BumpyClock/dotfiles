@@ -16,8 +16,8 @@ function selectProjects(files) {
 
 function main(bases) {
   const version = spawnSync('bun', ['--version'], { encoding: 'utf8' });
-  if (version.status !== 0 || version.stdout.trim() !== '1.3.14') {
-    console.error('Use Bun 1.3.14, then prepare both projects with bun install --frozen-lockfile.');
+  if (version.status !== 0 || version.stdout.trim() !== '1.5.0') {
+    console.error('Use Bun 1.5.0, then prepare both projects with bun install --frozen-lockfile.');
     return 1;
   }
   let files = [];

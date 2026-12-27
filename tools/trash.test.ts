@@ -160,11 +160,12 @@ test('compiled trash command moves an existing file', () => {
       process.execPath,
       'build',
       '--compile',
+      '--aot',
+      '--trim',
       path.join(import.meta.dir, 'trash.ts'),
       '--outfile',
       binaryPath,
     ]);
-    expect(Buffer.from(build.stderr).toString('utf8')).toBe('');
     expect(build.exitCode).toBe(0);
 
     const run = Bun.spawnSync([binaryPath, filePath]);

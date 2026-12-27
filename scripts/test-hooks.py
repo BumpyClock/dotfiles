@@ -99,7 +99,7 @@ class HookContract(unittest.TestCase):
         stub = '''#!/bin/sh
 name=$(basename "$0")
 case "$*" in
-  --version) case "$name" in node) echo v26.12.1;; npm) echo 11.12.0;; bun) echo 1.3.14;; esac; exit 0;;
+  --version) case "$name" in node) echo v26.12.1;; npm) echo 11.12.0;; bun) echo 1.5.0;; esac; exit 0;;
   -p*) echo 1.4.0; exit 0;;
   scripts/check-push.cjs*) exec "$REAL_NODE" "$@";;
   'run 1.97.1 rustc --version') exit 0;;
